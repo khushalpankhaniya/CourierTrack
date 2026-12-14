@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-primary: #2563eb;
+  --brand-navy: #172554;
+  --brand-secondary: #dbeafe;
+  --brand-cyan: #0891b2;
+  --neutral-background: #f8fafc;
+  --neutral-surface: #ffffff;
+  --neutral-border: #e2e8f0;
+  --neutral-text: #0f172a;
+  --neutral-secondary-text: #64748b;
+  --neutral-muted: #94a3b8;
+  --status-created: #64748b;
+  --status-assigned: #2563eb;
+  --status-out-for-delivery: #d97706;
+  --status-delivered: #16a34a;
+  --status-failed: #dc2626;
+  --status-returned: #7c3aed;
+  --status-cancelled: #64748b;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--neutral-background);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.leaflet-container {
+  width: 100%;
+  min-height: 320px;
+  border-radius: 12px;
+  font: inherit;
+}
+
+.courier-map-marker {
+  border: 0;
+  background: transparent;
+}
+
+.courier-map-marker span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--neutral-surface);
+  border-radius: 9999px;
+  box-shadow: 0 1px 5px rgb(15 23 42 / 0.3);
+}
+
+.courier-map-marker-rider span {
+  background: var(--brand-primary);
+}
+
+.courier-map-marker-destination span {
+  background: var(--status-out-for-delivery);
+}

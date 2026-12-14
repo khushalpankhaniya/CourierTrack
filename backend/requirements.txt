@@ -1,0 +1,9 @@
+fastapi
+sqlalchemy
+uvicorn[standard]
+pydantic-settings
+psycopg[binary]
+alembic
+pydantic[email]
+PyJWT
+pwdlib[argon2]
