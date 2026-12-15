@@ -6,4 +6,6 @@ psycopg[binary]
 alembic
 pydantic[email]
 PyJWT
-pwdlib[argon2]
+httpx
+pytest
+ruff

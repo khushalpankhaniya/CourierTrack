@@ -26,7 +26,6 @@ import {
   FormError,
   FormInput,
   FormLabel,
-  FormPasswordInput,
   FormSelect,
   FormTextarea,
   SearchInput,
@@ -202,7 +201,6 @@ export default function DesignShowcase() {
         <ContentSection title="Form controls" description="Reusable inputs with labels, helper text, validation, and responsive sizing.">
           <Card><CardContent className="grid gap-4 !p-5 sm:grid-cols-2">
             <FormInput label="Tracking ID" placeholder="CT-000241" helperText="Enter the parcel tracking ID." />
-            <FormPasswordInput label="Password" placeholder="Enter password" />
             <FormSelect label="Delivery status" defaultValue="assigned" options={statuses.map((status) => ({ label: statusNames[status], value: status }))} />
             <FormDatePicker label="Pickup date" />
             <FormTextarea label="Delivery note" placeholder="Add a note for the rider" className="sm:col-span-2" />

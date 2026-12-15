@@ -9,8 +9,18 @@ def enum_values(enum_class: type[EnumType]) -> list[str]:
 
 
 class UserRole(str, Enum):
+    """Authorization category; independent from whether the account is active."""
+
     ADMIN = "admin"
     RIDER = "rider"
+
+
+class UserStatus(str, Enum):
+    """Account lifecycle state used to allow or block authentication."""
+
+    INVITED = "invited"
+    ACTIVE = "active"
+    DEACTIVATED = "deactivated"
 
 
 class ParcelStatus(str, Enum):

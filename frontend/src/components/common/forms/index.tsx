@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   FormControl,
   FormHelperText,
@@ -9,7 +8,6 @@ import {
   TextField,
   type TextFieldProps,
 } from '@mui/material'
-import { IconButton } from '../buttons'
 
 export function FormLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-secondary">{children}</label>
@@ -31,34 +29,6 @@ export function FormField({ label, error, children }: { label: string; error?: s
 
 export function FormInput(props: TextFieldProps) {
   return <TextField {...props} />
-}
-
-export function FormPasswordInput(props: TextFieldProps) {
-  const [visible, setVisible] = useState(false)
-  return (
-    <TextField
-      {...props}
-      type={visible ? 'text' : 'password'}
-      slotProps={{
-        ...props.slotProps,
-        input: {
-          ...props.slotProps?.input,
-          endAdornment: (
-            <InputAdornment position="end">
-              <IconButton
-                size="small"
-                aria-label={visible ? 'Hide password' : 'Show password'}
-                onClick={() => setVisible((current) => !current)}
-                edge="end"
-              >
-                <span aria-hidden="true">{visible ? 'Hide' : 'Show'}</span>
-              </IconButton>
-            </InputAdornment>
-          ),
-        },
-      }}
-    />
-  )
 }
 
 export interface SelectOption {
