@@ -60,8 +60,23 @@ export const theme = createTheme({
     MuiChip: { styleOverrides: { root: { borderRadius: 7, fontWeight: 600 } } },
     MuiTableCell: {
       styleOverrides: {
-        head: { color: colors.neutral.secondaryText, fontWeight: 600, fontSize: 12 },
+        head: {
+          color: colors.neutral.secondaryText,
+          backgroundColor: colors.neutral.background,
+          fontWeight: 600,
+          fontSize: 13,
+        },
         root: { borderColor: colors.neutral.border },
+      },
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          fontSize: '12px',
+          lineHeight: 1.4,
+          marginTop: 4,
+          '&.Mui-error': { fontWeight: 500 },
+        },
       },
     },
   },

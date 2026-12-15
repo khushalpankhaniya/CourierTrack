@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     CheckConstraint,
@@ -21,6 +22,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 from app.models.enums import FailureReason, ParcelStatus, enum_values
 
+if TYPE_CHECKING:
+    from app.models.parcel_events import ParcelEvent
+    from app.models.runs import Run
+    from app.models.users import User
+
 parcel_tracking_seq = Sequence("parcel_tracking_seq", metadata=Base.metadata)
 
 
@@ -34,7 +40,11 @@ class Parcel(Base):
         ),
         CheckConstraint("weight_kg > 0 and weight_kg <= 50", name="parcels_weight_range"),
         CheckConstraint("price_paise >= 0", name="parcels_price_non_negative"),
-        CheckConstraint("dest_lat between -90 and 90 and dest_lng between -180 and 180", name="parcels_dest_range"),
+        CheckConstraint(
+            "(dest_lat is null and dest_lng is null) or "
+            "(dest_lat between -90 and 90 and dest_lng between -180 and 180)",
+            name="parcels_dest_range",
+        ),
         CheckConstraint("otp_attempts between 0 and 3", name="parcels_otp_attempts_range"),
         CheckConstraint("otp_code is null or otp_code ~ '^[0-9]{4}$'", name="parcels_otp_format"),
         CheckConstraint(
@@ -76,8 +86,8 @@ class Parcel(Base):
     receiver_name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     receiver_phone: Mapped[str] = mapped_column(String(10), nullable=False)
     address: Mapped[str] = mapped_column(Text, nullable=False)
-    dest_lat: Mapped[float] = mapped_column(nullable=False)
-    dest_lng: Mapped[float] = mapped_column(nullable=False)
+    dest_lat: Mapped[float | None] = mapped_column(nullable=True)
+    dest_lng: Mapped[float | None] = mapped_column(nullable=True)
     weight_kg: Mapped[Decimal] = mapped_column(Numeric(8, 3), nullable=False)
     price_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[ParcelStatus] = mapped_column(

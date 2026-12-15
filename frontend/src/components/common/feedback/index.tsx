@@ -18,7 +18,12 @@ export function StatusBadge({ status }: { status: ParcelStatus }) {
   return (
     <Chip
       size="small"
-      label={statusLabels[status]}
+      label={
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+          {statusLabels[status]}
+        </span>
+      }
       sx={{ bgcolor: `color-mix(in srgb, ${color} 12%, white)`, color, border: `1px solid color-mix(in srgb, ${color} 24%, white)` }}
     />
   )
@@ -83,8 +88,20 @@ export function ToastProvider({ children }: PropsWithChildren) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-        {toast ? <Alert severity={toast.severity} variant="filled" onClose={() => setToast(null)}>{toast.message}</Alert> : undefined}
+      <Snackbar
+        open={Boolean(toast)}
+        autoHideDuration={4500}
+        onClose={(_, reason) => {
+          if (reason !== 'clickaway') setToast(null)
+        }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        sx={{ zIndex: (theme) => theme.zIndex.snackbar + 10 }}
+      >
+        {toast ? (
+          <Alert severity={toast.severity} variant="filled" onClose={() => setToast(null)} sx={{ width: '100%', boxShadow: 3 }}>
+            {toast.message}
+          </Alert>
+        ) : undefined}
       </Snackbar>
     </ToastContext.Provider>
   )

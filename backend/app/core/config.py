@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     refresh_ttl_days: int = 7
     code_ttl_min: int = 10
     frontend_origin: str = "http://localhost:5173"
+    frontend_public_url: str | None = None
+    geoapify_api_key: str | None = None
+    geoapify_geocoding_url: str = "https://api.geoapify.com/v1/geocode/search"
+    geoapify_reverse_geocoding_url: str = "https://api.geoapify.com/v1/geocode/reverse"
     cookie_secure: bool = False
     dev_fixed_code: str | None = None
     database_url: str = "postgresql+psycopg://courier:change-me@localhost:5432/couriertrack"
@@ -39,6 +43,14 @@ class Settings(BaseSettings):
         if len(self.jwt_secret) < 32 or len(self.code_hash_secret) < 32:
             raise ValueError("JWT_SECRET and CODE_HASH_SECRET must each contain at least 32 characters.")
         frontend_origin = urlsplit(self.frontend_origin)
+        public_frontend_url = urlsplit(self.frontend_public_url or self.frontend_origin)
+        if (
+            public_frontend_url.scheme not in {"http", "https"}
+            or not public_frontend_url.netloc
+            or public_frontend_url.query
+            or public_frontend_url.fragment
+        ):
+            raise ValueError("FRONTEND_PUBLIC_URL must be an HTTP(S) URL without a query or fragment.")
         local_http = (
             self.env == "dev"
             and frontend_origin.scheme == "http"
@@ -56,6 +68,8 @@ class Settings(BaseSettings):
                 raise ValueError("CODE_HASH_SECRET must be set outside ENV=dev.")
             if not self.frontend_origin.startswith("https://"):
                 raise ValueError("FRONTEND_ORIGIN must use HTTPS outside ENV=dev.")
+            if public_frontend_url.scheme != "https":
+                raise ValueError("FRONTEND_PUBLIC_URL must use HTTPS outside ENV=dev.")
         if self.dev_fixed_code is not None and (
             len(self.dev_fixed_code) != 6 or not self.dev_fixed_code.isdigit()
         ):

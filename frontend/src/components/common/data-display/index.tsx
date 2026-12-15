@@ -1,4 +1,4 @@
-import { Avatar, Card, CardContent, Pagination as MuiPagination, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
+import { Avatar, Button, Card, CardContent, Pagination as MuiPagination, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
 import { EmptyState, PageLoader, StatusBadge } from '../feedback'
 import type { ParcelStatus } from '../../../theme'
 import { SearchInput, FormSelect, type SelectOption } from '../forms'
@@ -23,33 +23,77 @@ export interface DataColumn<Row> {
   header: string
   render: (row: Row) => React.ReactNode
   align?: 'left' | 'center' | 'right'
+  width?: number
 }
 
 export function DataTable<Row>({
   columns,
   rows,
   getRowKey,
+  onRowClick,
   loading = false,
   emptyTitle = 'No records found',
   emptyDescription,
+  compact = false,
+  embedded = false,
 }: {
   columns: DataColumn<Row>[]
   rows: Row[]
   getRowKey: (row: Row) => string | number
+  onRowClick?: (row: Row) => void
   loading?: boolean
   emptyTitle?: string
   emptyDescription?: string
+  compact?: boolean
+  embedded?: boolean
 }) {
   if (loading) return <PageLoader label="Loading records" />
-  if (!rows.length) return <EmptyState title={emptyTitle} description={emptyDescription} />
+  if (!rows.length) {
+    return embedded ? (
+      <div className="px-6 py-10 text-center">
+        <p className="font-semibold text-primary">{emptyTitle}</p>
+        {emptyDescription && <p className="mx-auto mt-1 max-w-md text-sm text-secondary">{emptyDescription}</p>}
+      </div>
+    ) : (
+      <EmptyState title={emptyTitle} description={emptyDescription} />
+    )
+  }
   return (
-    <div className="overflow-x-auto rounded-xl border border-default bg-surface">
-      <Table size="small">
-        <TableHead><TableRow>{columns.map((column) => <TableCell key={column.key} align={column.align}>{column.header}</TableCell>)}</TableRow></TableHead>
+    <div className={embedded ? 'overflow-x-auto bg-surface' : 'overflow-x-auto rounded-xl border border-default bg-surface'}>
+      <Table
+        size={compact ? 'small' : 'medium'}
+        sx={compact ? {
+          minWidth: 1020,
+          '& .MuiTableCell-root': { px: 2, py: 1.75, fontSize: 13.5, lineHeight: 1.45 },
+          '& .MuiTableCell-head': {
+            whiteSpace: 'nowrap',
+            fontSize: 12,
+            fontWeight: 600,
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+            py: 1.5,
+          },
+          '& .MuiTableRow-root': { height: 60 },
+        } : undefined}
+      >
+        <TableHead><TableRow>{columns.map((column) => <TableCell key={column.key} align={column.align} sx={{ width: column.width }}>{column.header}</TableCell>)}</TableRow></TableHead>
         <TableBody>
           {rows.map((row) => (
-            <TableRow hover key={getRowKey(row)}>
-              {columns.map((column) => <TableCell key={column.key} align={column.align}>{column.render(row)}</TableCell>)}
+            <TableRow
+              hover={Boolean(onRowClick)}
+              key={getRowKey(row)}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              onKeyDown={onRowClick ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onRowClick(row)
+                }
+              } : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+              aria-label={onRowClick ? 'Open row details' : undefined}
+              sx={onRowClick ? { cursor: 'pointer' } : undefined}
+            >
+              {columns.map((column) => <TableCell key={column.key} align={column.align} sx={{ width: column.width }}>{column.render(row)}</TableCell>)}
             </TableRow>
           ))}
         </TableBody>
@@ -58,8 +102,55 @@ export function DataTable<Row>({
   )
 }
 
-export function Pagination({ count, page, onChange, pageSize = 10 }: { count: number; page: number; onChange: (page: number) => void; pageSize?: number }) {
-  return <MuiPagination count={Math.max(1, Math.ceil(count / pageSize))} page={page} onChange={(_, nextPage) => onChange(nextPage)} color="primary" shape="rounded" />
+export function Pagination({
+  count,
+  page,
+  onChange,
+  pageSize = 10,
+  showNavigationLabels = false,
+  visiblePageCount = 3,
+}: {
+  count: number
+  page: number
+  onChange: (page: number) => void
+  pageSize?: number
+  showNavigationLabels?: boolean
+  visiblePageCount?: number
+}) {
+  const pageCount = Math.max(1, Math.ceil(count / pageSize))
+  if (showNavigationLabels) {
+    const firstPage = Math.min(
+      Math.max(1, page - Math.floor(visiblePageCount / 2)),
+      Math.max(1, pageCount - visiblePageCount + 1),
+    )
+    const pages = Array.from(
+      { length: Math.min(visiblePageCount, pageCount) },
+      (_, index) => firstPage + index,
+    )
+    return (
+      <div className="flex items-center justify-end gap-1.5">
+        <Button size="small" variant="outlined" sx={{ minWidth: 0, minHeight: 34, px: 1.5, fontSize: 13 }} disabled={page === 1} onClick={() => onChange(page - 1)}>
+          Previous
+        </Button>
+        {pages.map((pageNumber) => (
+          <Button
+            key={pageNumber}
+            size="small"
+            variant={pageNumber === page ? 'contained' : 'outlined'}
+            aria-current={pageNumber === page ? 'page' : undefined}
+            sx={{ minWidth: 34, minHeight: 34, px: 1.25, fontSize: 13 }}
+            onClick={() => onChange(pageNumber)}
+          >
+            {pageNumber}
+          </Button>
+        ))}
+        <Button size="small" variant="outlined" sx={{ minWidth: 0, minHeight: 34, px: 1.5, fontSize: 13 }} disabled={page === pageCount} onClick={() => onChange(page + 1)}>
+          Next
+        </Button>
+      </div>
+    )
+  }
+  return <MuiPagination count={pageCount} page={page} onChange={(_, nextPage) => onChange(nextPage)} color="primary" shape="rounded" />
 }
 
 export function FilterBar({

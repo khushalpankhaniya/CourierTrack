@@ -4,6 +4,13 @@
 
 1. Create a PostgreSQL database and copy `.env.example` to `.env`.
 2. Set `DATABASE_URL`, `JWT_SECRET`, `CODE_HASH_SECRET`, and `FRONTEND_ORIGIN`.
+   Set `FRONTEND_PUBLIC_URL` if the receiver-facing link should use a different
+   public URL; otherwise it defaults to `FRONTEND_ORIGIN`.
+   Set `GEOAPIFY_API_KEY` for address lookup. Configure the separate,
+   referrer-restricted `VITE_GEOAPIFY_MAP_API_KEY` in the frontend `.env` for
+   map tiles; the browser key is public and must not be the backend key.
+   Create separate keys in the Geoapify dashboard. Keep the backend key private;
+   restrict the browser map key to the frontend's allowed referrers.
 3. Install dependencies and apply migrations:
 
 ```powershell
@@ -58,7 +65,8 @@ ruff check app tests migrations
 - `app/api`: HTTP routers
 - `app/core`: settings, database access, authentication dependencies, and rate limits
 - `app/models`: SQLAlchemy models and enums
-- `app/services`: authentication and email delivery
+- `app/services`: authentication and email delivery, parcel pricing, tracking IDs, and status transitions
 - `migrations`: Alembic schema changes
+- `frontend/src/pages/admin`: protected overview, parcel list, creation form, and parcel detail screens
 
 See [API.md](API.md) for implemented endpoints, cookies, errors, and request examples.

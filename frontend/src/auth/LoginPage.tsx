@@ -42,10 +42,15 @@ export default function LoginPage() {
   async function sendCode(event: FormEvent<HTMLFormElement>) {
     /** Request a code and always show the same confirmation wording. */
     event.preventDefault();
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Enter a valid email address.");
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
-      await requestCode(email.trim().toLowerCase());
+      await requestCode(trimmedEmail);
       setStep("code");
       setCode("");
       setSecondsRemaining(60);
@@ -106,6 +111,7 @@ export default function LoginPage() {
 
         {step === "email" ? (
           <form
+            noValidate
             className="mt-6 space-y-4"
             onSubmit={(event) => void sendCode(event)}
           >
@@ -136,6 +142,7 @@ export default function LoginPage() {
           </form>
         ) : (
           <form
+            noValidate
             className="mt-6 space-y-4"
             onSubmit={(event) => void verify(event)}
           >

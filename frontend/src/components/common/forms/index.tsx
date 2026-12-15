@@ -8,6 +8,7 @@ import {
   TextField,
   type TextFieldProps,
 } from '@mui/material'
+import { AppIcon } from '../icons'
 
 export function FormLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-secondary">{children}</label>
@@ -61,7 +62,7 @@ export function SearchInput(props: TextFieldProps) {
         ...props.slotProps,
         input: {
           ...props.slotProps?.input,
-          startAdornment: <InputAdornment position="start"><span aria-hidden="true">⌕</span></InputAdornment>,
+          startAdornment: <InputAdornment position="start"><AppIcon name="search" size={17} /></InputAdornment>,
         },
       }}
     />

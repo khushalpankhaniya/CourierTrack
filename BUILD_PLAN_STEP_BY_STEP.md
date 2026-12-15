@@ -168,9 +168,9 @@ courier-track-lite/
 3. **Test:** 50 parallel creates give 50 unique tracking IDs.
 4. `tracking_id.py`: `'CT-' + lpad(nextval('parcel_tracking_seq'), 6, '0')`.
 5. Tracking token: `secrets.token_urlsafe(32)`.
-6. `POST /parcels`: validate (10-digit phones, weight, lat/lng), status `created`, save price, write the first event (`from_status` null), return tracking ID, price and link.
+6. `POST /parcels`: validate (10-digit phones, address, weight; destination coordinates are optional but must be provided as a pair), status `created`, save price, write the first event (`from_status` null), return tracking ID, price and link.
 7. `GET /parcels` with `status`, `rider_id`, `q` (tracking ID or receiver name), `limit`, `offset`. `GET /parcels/{id}` with events.
-8. **Frontend:** New parcel form with **map pin drop** and live price preview; Parcels table with status badge, rider, search, filter, pagination, empty state; Detail page with all fields, tracking link with a **Copy** button, and the event timeline.
+8. **Frontend:** New parcel form with a complete address input and live price preview (no map required); Parcels table with status badge, rider, search, filter, pagination, empty state; Detail page with all fields, tracking link with a **Copy** button, and the event timeline. Location-based features must handle address-only parcels with no coordinates.
 9. Permission tests: a rider cannot create or list parcels.
 
 **Done when:** the admin creates a parcel, sees its ID and price, finds it in the list, opens the detail page, copies the tracking link, and the timeline shows "Created". (The link opens a real page in Phase 10.)

@@ -1,7 +1,8 @@
 from logging.config import fileConfig
 
 from alembic import context
-import app.models  # Register model metadata for Alembic.
+
+import app.models  # noqa: F401 - Register model metadata for Alembic.
 from app.core.config import settings
 from app.core.database import Base, engine
 
